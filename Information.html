@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลและสารสนเทศ ม.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Slate-50 background (light modern tech vibe), deep slate-800 text, with premium Teal-600 and Cyan-500 accents for a clean, professional technology theme. -->
+    <!-- Application Structure Plan: A linear, scrolling interactive story. It starts with basic concepts (Data), moves to transformation (Information & IPOS), and ends with an interactive assessment (Quiz). This structure guides the student logically through the M.1 curriculum, prioritizing step-by-step understanding over a complex dashboard. -->
+    <!-- Visualization & Content Choices: Report Info: IPOS & Data Types -> Goal: Organize & Inform -> Viz Method: Interactive HTML/Tailwind Grids & JS Quiz with Chart.js result -> Interaction: Hover to reveal, click to answer -> Justification: Engaging for 7th graders, keeps attention -> Library: Vanilla JS, Chart.js (NO SVG/Mermaid used). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0d9488', // Teal-600
+                        secondary: '#0ea5e9', // Cyan-500
+                        accent: '#f97316', // Orange-500 (used sparingly for warnings/highlights)
+                        dark: '#0f172a', // Slate-900 (ultra premium dark)
+                        light: '#f8fafc', // Slate-50 (modern tech-slate background)
+                        panel: '#ffffff'
+                    },
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+            background-color: #f8fafc; 
+            /* Subtle high-tech dot matrix grid background */
+            background-image: 
+                radial-gradient(rgba(14, 165, 233, 0.04) 1.5px, transparent 1.5px), 
+                radial-gradient(rgba(13, 148, 136, 0.04) 1.5px, transparent 1.5px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: #0f172a; 
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        .fade-in { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+        .card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(13, 148, 136, 0.1); }
+    </style>
+</head>
+<body class="antialiased min-h-screen relative overflow-x-hidden">
+
+    <!-- Glowing tech decorative orbs (Aesthetic Background Elements) -->
+    <div class="absolute top-[20%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-teal-100/30 blur-[120px] pointer-events-none -z-10"></div>
+    <div class="absolute top-[60%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-cyan-100/30 blur-[130px] pointer-events-none -z-10"></div>
+
+    <nav class="fixed w-full bg-panel/80 backdrop-blur-md shadow-sm border-b border-slate-100 z-50 top-0">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="text-xl font-bold text-primary flex items-center gap-2">
+                    <span class="text-2xl">&#x1F4BB;</span> วิทยาการคำนวณ ม.1
+                </div>
+                <div class="hidden md:flex space-x-6 text-sm font-semibold text-slate-600">
+                    <a href="#data-section" class="hover:text-primary transition-colors">1. ข้อมูลคืออะไร</a>
+                    <a href="#info-section" class="hover:text-primary transition-colors">2. สารสนเทศ</a>
+                    <a href="#ipos-section" class="hover:text-primary transition-colors">3. วงจร IPOS</a>
+                    <a href="#quiz-section" class="hover:text-primary transition bg-primary text-white px-4 py-1.5 rounded-full hover:bg-teal-700 shadow-sm">แบบทดสอบ</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-36 pb-20 bg-gradient-to-br from-teal-50/60 via-slate-50/50 to-cyan-50/60 border-b border-slate-100">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <span class="text-secondary font-bold tracking-wider text-sm uppercase px-3 py-1 bg-cyan-50 border border-cyan-100 rounded-full">หน่วยการเรียนรู้ดิจิทัล</span>
+            <h1 class="text-4xl md:text-5xl font-bold mt-4 mb-6 text-dark tracking-tight">ข้อมูลและสารสนเทศ</h1>
+            <p class="text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto font-light">
+                ในยุคปัจจุบันที่เราทุกคนใช้สมาร์ตโฟน อินเทอร์เน็ต และโซเชียลมีเดียในทุกๆ วัน เรามักจะได้ยินคำว่า "ข้อมูล" และ "สารสนเทศ" อยู่เสมอ บทเรียนนี้จะพานักเรียนไปสำรวจว่าสองคำนี้แตกต่างกันอย่างไร และทำงานร่วมกันอย่างไรในระบบคอมพิวเตอร์
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-12 space-y-24">
+
+        <section id="data-section" class="scroll-mt-24 observer-target fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-primary flex items-center gap-3">
+                    <span class="text-4xl">&#x1F4BE;</span> 1. ข้อมูล (Data) คืออะไร?
+                </h2>
+                <p class="mt-4 text-lg text-slate-600">
+                    ส่วนนี้จะช่วยให้นักเรียนเข้าใจความหมายของ "ข้อมูล" ซึ่งเป็นจุดเริ่มต้นของทุกสิ่งในระบบคอมพิวเตอร์ นักเรียนจะได้เรียนรู้ประเภทต่างๆ ของข้อมูลที่เราพบเจอในชีวิตประจำวัน ผ่านการสำรวจการ์ดข้อมูลแบบอินเทอร์แอกทีฟด้านล่าง
+                </p>
+            </div>
+
+            <div class="bg-white/95 p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 mb-8 backdrop-blur-sm">
+                <p class="text-xl mb-4 leading-relaxed"><strong>ข้อมูล (Data)</strong> คือ ข้อเท็จจริง หรือเหตุการณ์ที่เกี่ยวข้องกับสิ่งต่าง ๆ โดยที่ข้อมูลเหล่านั้น <span class="text-accent font-bold bg-orange-50 border border-orange-100 px-2 py-0.5 rounded">ยังไม่ผ่านกระบวนการประมวลผล</span> เป็นข้อมูลดิบที่ยังไม่มีความหมายลึกซึ้งพอที่จะนำไปใช้ตัดสินใจได้ทันที</p>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-6 text-slate-800 flex items-center gap-2">
+                <span class="text-secondary">•</span> สำรวจประเภทของข้อมูล (คลิกเพื่อดูตัวอย่าง)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="data-types-grid">
+                
+                <button class="data-card bg-white p-6 rounded-xl shadow-sm border border-slate-200/80 text-left card-hover focus:outline-none focus:ring-2 focus:ring-primary" data-type="text">
+                    <div class="text-4xl mb-3">&#x1F524;</div>
+                    <h4 class="text-xl font-bold text-dark mb-2">1. ข้อมูลตัวอักษร</h4>
+                    <p class="text-sm text-slate-500 mb-4 h-10">ข้อมูลตัวอักษร ตัวเลขที่ไม่ใช้คำนวณ หรือสัญลักษณ์</p>
+                    <div class="example-content hidden bg-teal-50/50 p-3 rounded-lg text-sm border border-teal-100">
+                        <strong>ตัวอย่าง:</strong> ชื่อ-นามสกุล, ทะเบียนรถ (เช่น 1กข 1234), ข้อความบนแชท
+                    </div>
+                </button>
+
+                <button class="data-card bg-white p-6 rounded-xl shadow-sm border border-slate-200/80 text-left card-hover focus:outline-none focus:ring-2 focus:ring-primary" data-type="numeric">
+                    <div class="text-4xl mb-3">&#x1F522;</div>
+                    <h4 class="text-xl font-bold text-dark mb-2">2. ข้อมูลตัวเลข</h4>
+                    <p class="text-sm text-slate-500 mb-4 h-10">ข้อมูลตัวเลขล้วนที่สามารถนำไปคำนวณคณิตศาสตร์ได้</p>
+                    <div class="example-content hidden bg-teal-50/50 p-3 rounded-lg text-sm border border-teal-100">
+                        <strong>ตัวอย่าง:</strong> อายุ 13 ปี, ส่วนสูง 155 ซม., คะแนนสอบ 20 คะแนน
+                    </div>
+                </button>
+
+                <button class="data-card bg-white p-6 rounded-xl shadow-sm border border-slate-200/80 text-left card-hover focus:outline-none focus:ring-2 focus:ring-primary" data-type="image">
+                    <div class="text-4xl mb-3">&#x1F5BC;</div>
+                    <h4 class="text-xl font-bold text-dark mb-2">3. ข้อมูลภาพ</h4>
+                    <p class="text-sm text-slate-500 mb-4 h-10">ข้อมูลที่เป็นภาพนิ่งหรือภาพเคลื่อนไหว</p>
+                    <div class="example-content hidden bg-teal-50/50 p-3 rounded-lg text-sm border border-teal-100">
+                        <strong>ตัวอย่าง:</strong> ภาพถ่ายเซลฟี่, ไฟล์วิดีโอ YouTube, ภาพวาด
+                    </div>
+                </button>
+
+                <button class="data-card bg-white p-6 rounded-xl shadow-sm border border-slate-200/80 text-left card-hover focus:outline-none focus:ring-2 focus:ring-primary" data-type="audio">
+                    <div class="text-4xl mb-3">&#x1F3B5;</div>
+                    <h4 class="text-xl font-bold text-dark mb-2">4. ข้อมูลเสียง</h4>
+                    <p class="text-sm text-slate-500 mb-4 h-10">ข้อมูลเสียงที่ได้ยินและบันทึกเก็บไว้ได้</p>
+                    <div class="example-content hidden bg-teal-50/50 p-3 rounded-lg text-sm border border-teal-100">
+                        <strong>ตัวอย่าง:</strong> เสียงเพลง, เสียงพูดในไมโครโฟน, เสียงนกร้อง
+                    </div>
+                </button>
+
+                <button class="data-card bg-white p-6 rounded-xl shadow-sm border border-slate-200/80 text-left card-hover focus:outline-none focus:ring-2 focus:ring-primary" data-type="other">
+                    <div class="text-4xl mb-3">&#x1F321;</div>
+                    <h4 class="text-xl font-bold text-dark mb-2">5. ข้อมูลอื่น ๆ</h4>
+                    <p class="text-sm text-slate-500 mb-4 h-10">ข้อมูลที่อยู่นอกเหนือจาก 4 ประเภทข้างต้น</p>
+                    <div class="example-content hidden bg-teal-50/50 p-3 rounded-lg text-sm border border-teal-100">
+                        <strong>ตัวอย่าง:</strong> ข้อมูลกลิ่นน้ำหอม, รสชาติอาหาร, อุณหภูมิที่สัมผัสได้
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <section id="info-section" class="scroll-mt-24 observer-target fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-primary flex items-center gap-3">
+                    <span class="text-4xl">&#x1F4CA;</span> 2. สารสนเทศ (Information)
+                </h2>
+                <p class="mt-4 text-lg text-slate-600">
+                    เมื่อเรามีข้อมูลดิบแล้ว คอมพิวเตอร์จะเปลี่ยนมันให้เป็นสิ่งที่มีประโยชน์ได้อย่างไร? ในส่วนนี้จะอธิบายถึงการเปลี่ยนรูปจาก "ข้อมูล" ไปสู่ "สารสนเทศ" พร้อมตารางเปรียบเทียบและกราฟจำลองเพื่อให้เห็นภาพการนำไปใช้จริง
+                </p>
+            </div>
+
+            <div class="bg-gradient-to-r from-primary to-secondary text-white p-6 md:p-8 rounded-2xl shadow-md mb-8 relative overflow-hidden">
+                <div class="relative z-10 text-xl font-medium leading-relaxed">
+                    <strong>สารสนเทศ (Information)</strong> คือ ข้อมูลที่ได้ผ่าน <span class="bg-white/20 backdrop-blur-md text-white border border-white/30 px-2 py-1 rounded font-bold">กระบวนการประมวลผล (Processing)</span> เรียบร้อยแล้ว จนกลายเป็นสิ่งที่มีความหมาย มีประโยชน์ มีคุณค่า และพร้อมที่จะนำไปใช้ประกอบการตัดสินใจได้ทันที
+                </div>
+                <div class="absolute -bottom-10 -right-10 text-9xl opacity-10">&#x1F4A1;</div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden mb-12">
+                <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-100">
+                    <h3 class="text-xl font-bold text-dark">เปรียบเทียบ "ข้อมูล" VS "สารสนเทศ"</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/50 text-slate-700">
+                                <th class="py-3 px-6 border-b font-semibold">หัวข้อเปรียบเทียบ</th>
+                                <th class="py-3 px-6 border-b font-semibold">ข้อมูล (Data)</th>
+                                <th class="py-3 px-6 border-b font-semibold">สารสนเทศ (Information)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="py-4 px-6 border-b font-medium">สภาพเนื้อหา</td>
+                                <td class="py-4 px-6 border-b text-slate-500">เป็นข้อเท็จจริงดิบ (Raw Facts)</td>
+                                <td class="py-4 px-6 border-b text-primary font-semibold">ผ่านการประมวลผลแล้ว (Processed)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="py-4 px-6 border-b font-medium">ความหมาย</td>
+                                <td class="py-4 px-6 border-b text-slate-500">ยังไม่มีความหมายหรือทิศทางที่ชัดเจน</td>
+                                <td class="py-4 px-6 border-b text-primary font-semibold">มีความหมายที่เข้าใจง่ายและเป็นระเบียบ</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="py-4 px-6 border-b font-medium">การนำไปใช้งาน</td>
+                                <td class="py-4 px-6 border-b text-slate-500">นำไปใช้งานทันทีไม่ได้</td>
+                                <td class="py-4 px-6 border-b text-primary font-semibold">นำไปใช้ตัดสินใจหรือวางแผนได้ทันที</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="py-4 px-6 border-b font-medium">ตัวอย่าง</td>
+                                <td class="py-4 px-6 border-b text-slate-500">รายชื่อนักเรียนและส่วนสูงของแต่ละคน</td>
+                                <td class="py-4 px-6 border-b text-primary font-semibold">ความสูงเฉลี่ยของนักเรียนในระดับชั้น ม.1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                <h3 class="text-xl font-bold mb-4 text-center text-dark">คุณลักษณะของสารสนเทศที่ดี</h3>
+                <div class="chart-container">
+                    <canvas id="infoRadarChart"></canvas>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 pt-4 border-t border-slate-100">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl text-primary">&#x2705;</span>
+                        <div>
+                            <strong class="block text-dark">ถูกต้องแม่นยำ (Accuracy)</strong>
+                            <span class="text-sm text-slate-500">ปราศจากข้อผิดพลาด (Garbage In, Garbage Out)</span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl text-primary">&#x23F0;</span>
+                        <div>
+                            <strong class="block text-dark">ทันต่อเวลา (Timeliness)</strong>
+                            <span class="text-sm text-slate-500">พร้อมใช้และเป็นปัจจุบัน</span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl text-primary">&#x1F3AF;</span>
+                        <div>
+                            <strong class="block text-dark">ตรงความต้องการ (Relevance)</strong>
+                            <span class="text-sm text-slate-500">มีประโยชน์ต่อเรื่องที่กำลังศึกษา</span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl text-primary">&#x1F4AF;</span>
+                        <div>
+                            <strong class="block text-dark">มีความสมบูรณ์ (Completeness)</strong>
+                            <span class="text-sm text-slate-500">ครอบคลุมรายละเอียดครบถ้วน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ipos-section" class="scroll-mt-24 observer-target fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-primary flex items-center gap-3">
+                    <span class="text-4xl">&#x2699;&#xFE0F;</span> 3. กระบวนการประมวลผล (IPOS Cycle)
+                </h2>
+                <p class="mt-4 text-lg text-slate-600">
+                    คอมพิวเตอร์เปลี่ยนแปลงข้อมูลเป็นสารสนเทศผ่าน 4 ขั้นตอนหลัก เรียกว่าวงจร IPOS ลองนำเมาส์ไปชี้ (หรือแตะ) ที่แต่ละกล่องด้านล่างเพื่อดูรายละเอียดการทำงานของแต่ละขั้นตอน
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-2 relative py-10">
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-teal-100 -z-10 transform -translate-y-1/2"></div>
+                
+                <div class="ipos-box bg-white border border-slate-200 rounded-xl p-6 w-full md:w-1/4 text-center cursor-help card-hover bg-opacity-95" onmouseover="showIposDetail('input')" onmouseleave="hideIposDetail('input')">
+                    <div class="text-4xl mb-2">&#x2328;&#xFE0F;</div>
+                    <h3 class="font-bold text-xl text-dark">1. Input</h3>
+                    <p class="text-sm text-primary font-semibold">นำเข้าข้อมูล</p>
+                    <div id="desc-input" class="absolute top-full left-0 mt-4 bg-dark text-white p-4 rounded-lg shadow-xl text-sm w-full md:w-64 z-20 hidden transition-opacity opacity-0">
+                        รับข้อมูลดิบจากผู้ใช้ผ่านอุปกรณ์ เช่น คีย์บอร์ด, เมาส์, ไมโครโฟน
+                    </div>
+                </div>
+
+                <div class="text-primary font-bold text-2xl rotate-90 md:rotate-0">&#x279C;</div>
+
+                <div class="ipos-box bg-white border border-slate-200 rounded-xl p-6 w-full md:w-1/4 text-center cursor-help card-hover bg-opacity-95" onmouseover="showIposDetail('process')" onmouseleave="hideIposDetail('process')">
+                    <div class="text-4xl mb-2">&#x1F9E0;</div>
+                    <h3 class="font-bold text-xl text-dark">2. Process</h3>
+                    <p class="text-sm text-secondary font-semibold">ประมวลผล</p>
+                    <div id="desc-process" class="absolute top-full left-1/2 transform md:-translate-x-1/2 mt-4 bg-dark text-white p-4 rounded-lg shadow-xl text-sm w-full md:w-64 z-20 hidden transition-opacity opacity-0">
+                        นำข้อมูลมาคำนวณ จัดกลุ่ม วิเคราะห์ โดยใช้หน่วยประมวลผลกลาง (CPU)
+                    </div>
+                </div>
+
+                <div class="text-primary font-bold text-2xl rotate-90 md:rotate-0">&#x279C;</div>
+
+                <div class="ipos-box bg-white border border-slate-200 rounded-xl p-6 w-full md:w-1/4 text-center cursor-help card-hover bg-opacity-95" onmouseover="showIposDetail('output')" onmouseleave="hideIposDetail('output')">
+                    <div class="text-4xl mb-2">&#x1F5A5;&#xFE0F;</div>
+                    <h3 class="font-bold text-xl text-dark">3. Output</h3>
+                    <p class="text-sm text-teal-600 font-semibold">แสดงผล</p>
+                    <div id="desc-output" class="absolute top-full right-0 md:left-1/2 md:transform md:-translate-x-1/2 mt-4 bg-dark text-white p-4 rounded-lg shadow-xl text-sm w-full md:w-64 z-20 hidden transition-opacity opacity-0">
+                        นำผลลัพธ์ (สารสนเทศ) มาแสดงให้มนุษย์เข้าใจ ผ่าน จอภาพ, เครื่องพิมพ์, ลำโพง
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-4">
+                <div class="ipos-box bg-white border border-slate-200 rounded-xl p-6 w-full md:w-1/3 text-center cursor-help card-hover relative" onmouseover="showIposDetail('storage')" onmouseleave="hideIposDetail('storage')">
+                    <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-slate-300 font-bold text-2xl">&#x2B0D;</div>
+                    <div class="text-4xl mb-2">&#x1F4BE;</div>
+                    <h3 class="font-bold text-xl text-dark">4. Storage</h3>
+                    <p class="text-sm text-slate-500 font-semibold">จัดเก็บข้อมูล</p>
+                    <div id="desc-storage" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-4 bg-dark text-white p-4 rounded-lg shadow-xl text-sm w-full md:w-64 z-20 hidden transition-opacity opacity-0">
+                        บันทึกข้อมูลหรือสารสนเทศนั้นไว้ใช้งานในอนาคต เช่น ฮาร์ดดิสก์, คลาวด์
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz-section" class="scroll-mt-24 observer-target fade-in bg-slate-100/80 backdrop-blur-sm p-6 md:p-10 rounded-3xl border border-slate-200/60">
+            <div class="mb-8 text-center">
+                <h2 class="text-3xl font-bold text-dark flex items-center justify-center gap-3">
+                    <span class="text-4xl">&#x1F3C6;</span> แบบทดสอบท้าทายสมอง
+                </h2>
+                <p class="mt-4 text-lg text-slate-600">
+                    ทดสอบความเข้าใจของนักเรียนจากบทเรียนที่ผ่านมา มีทั้งหมด 5 ข้อ เมื่อทำเสร็จระบบจะประมวลผล (Process) คำตอบและแสดงสารสนเทศ (Information) เป็นกราฟคะแนนให้ดูทันที!
+                </p>
+            </div>
+
+            <div id="quiz-container" class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 relative min-h-[300px]">
+                
+                <div id="quiz-intro" class="text-center py-6">
+                    <p class="mb-6 text-lg text-slate-700">พร้อมที่จะทดสอบความรู้เรื่องข้อมูลและสารสนเทศหรือยัง?</p>
+                    <button onclick="startQuiz()" class="bg-primary hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-full shadow-md transition transform hover:scale-[1.03] active:scale-[0.98]">
+                        เริ่มทำแบบทดสอบ
+                    </button>
+                </div>
+
+                <div id="question-container" class="hidden">
+                    <div class="flex justify-between items-center mb-4 text-sm font-semibold text-slate-500">
+                        <span id="question-progress">ข้อ 1 / 5</span>
+                        <span id="score-display">คะแนน: 0</span>
+                    </div>
+                    <h3 id="question-text" class="text-xl font-bold text-dark mb-6 leading-relaxed"></h3>
+                    <div id="options-container" class="space-y-3">
+                    </div>
+                    <div id="feedback-container" class="mt-4 hidden p-4 rounded-lg text-sm font-medium"></div>
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden mt-6 w-full bg-dark hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-lg transition">
+                        ข้อต่อไป &#x279C;
+                    </button>
+                </div>
+
+                <div id="result-container" class="hidden text-center">
+                    <h3 class="text-2xl font-bold text-dark mb-2">สรุปผลการทดสอบ</h3>
+                    <p id="final-score" class="text-xl text-primary font-bold mb-6"></p>
+                    
+                    <div class="chart-container mb-6">
+                        <canvas id="quizResultChart"></canvas>
+                    </div>
+
+                    <button onclick="resetQuiz()" class="bg-slate-100 hover:bg-slate-200 text-dark font-bold py-2.5 px-6 rounded-full transition">
+                        ทำแบบทดสอบอีกครั้ง
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-dark text-slate-400 py-10 mt-12 text-center text-sm border-t border-slate-800">
+        <p>บทเรียนออนไลน์ วิชาวิทยาการคำนวณ ชั้นมัธยมศึกษาปีที่ 1</p>
+        <p class="mt-2 text-xs text-slate-500">สร้างสรรค์เพื่อการเรียนรู้แบบมีปฏิสัมพันธ์ (Interactive UX/UI)</p>
+    </footer>
+
+    <script>
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.observer-target').forEach((el) => {
+            observer.observe(el);
+        });
+
+        document.querySelectorAll('.data-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const content = this.querySelector('.example-content');
+                const isHidden = content.classList.contains('hidden');
+                
+                document.querySelectorAll('.example-content').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.data-card').forEach(el => el.classList.remove('ring-2', 'ring-primary'));
+                
+                if (isHidden) {
+                    content.classList.remove('hidden');
+                    this.classList.add('ring-2', 'ring-primary');
+                }
+            });
+        });
+
+        function showIposDetail(id) {
+            const el = document.getElementById('desc-' + id);
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.remove('opacity-0'), 10);
+        }
+
+        function hideIposDetail(id) {
+            const el = document.getElementById('desc-' + id);
+            el.classList.add('opacity-0');
+            setTimeout(() => el.classList.add('hidden'), 300);
+        }
+
+        const ctxRadar = document.getElementById('infoRadarChart').getContext('2d');
+        new Chart(ctxRadar, {
+            type: 'bar',
+            data: {
+                labels: ['ถูกต้องแม่นยำ', 'ทันต่อเวลา', 'ตรงความต้องการ', 'มีความสมบูรณ์', 'ตรวจสอบได้'],
+                datasets: [{
+                    label: 'ระดับความสำคัญของคุณลักษณะสารสนเทศที่ดี',
+                    data: [100, 95, 90, 85, 90],
+                    backgroundColor: 'rgba(13, 148, 136, 0.75)',
+                    borderColor: '#0d9488',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { color: '#64748b' },
+                        grid: { color: '#f1f5f9' },
+                        title: { display: true, text: 'คะแนนความสำคัญ (%)', color: '#64748b' }
+                    },
+                    x: {
+                        ticks: { color: '#64748b' },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        const quizData = [
+            {
+                question: "ข้อใดคือความหมายของ 'ข้อมูล' (Data) ที่ถูกต้องที่สุด?",
+                options: [
+                    "ก. ข้อมูลที่ผ่านการสรุปและนำไปใช้งานได้แล้ว",
+                    "ข. ข้อเท็จจริงเกี่ยวกับสิ่งต่างๆ ที่ยังไม่ได้ผ่านการประมวลผล",
+                    "ค. แผนภูมิแสดงแนวโน้มของอากาศในสัปดาห์หน้า",
+                    "ง. ผลลัพธ์ของการคำนวณทางคณิตศาสตร์"
+                ],
+                correct: 1,
+                explanation: "ข้อมูลคือข้อเท็จจริงดิบที่ยังไม่ได้ผ่านการประมวลผลใดๆ"
+            },
+            {
+                question: "หากนักเรียนนำ 'คะแนนสอบกลางภาคเรียน' ของเพื่อนทั้งห้องมาหา 'ค่าเฉลี่ย' คะแนนเฉลี่ยที่ได้จัดเป็นสิ่งใด?",
+                options: [
+                    "ก. ข้อมูลดิบ",
+                    "ข. เทคโนโลยี",
+                    "ค. สารสนเทศ",
+                    "ง. สื่อประสม"
+                ],
+                correct: 2,
+                explanation: "คะแนนเฉลี่ยเป็นผลลัพธ์ที่เกิดจากการนำข้อมูลคะแนนเดี่ยวๆ มารวมและคำนวณ (ประมวลผล) เรียบร้อยแล้ว"
+            },
+            {
+                question: "ข้อใดจัดเป็น 'ข้อมูลตัวอักษร' (Text Data)?",
+                options: [
+                    "ก. น้ำหนักตัว 45.5 กิโลกรัม",
+                    "ข. เพลงโปรดที่ฟังบน YouTube",
+                    "ค. หมายเลขโทรศัพท์ 081-234-5678",
+                    "ง. รูปถ่ายอาหารมื้อเที่ยง"
+                ],
+                correct: 2,
+                explanation: "แม้จะเป็นตัวเลข แต่หมายเลขโทรศัพท์ไม่สามารถนำไปบวก ลบ คูณ หาร ได้ จึงถือว่าเป็นข้อมูลอักขระหรือตัวอักษร"
+            },
+            {
+                question: "วงจรการประมวลผลสารสนเทศ (IPOS Cycle) ขั้นตอนใดที่ทำหน้าที่เปรียบเสมือนสมองของคอมพิวเตอร์ในการคิดคำนวณ?",
+                options: [
+                    "ก. Input (นำเข้า)",
+                    "ข. Process (ประมวลผล)",
+                    "ค. Output (แสดงผล)",
+                    "ง. Storage (จัดเก็บ)"
+                ],
+                correct: 1,
+                explanation: "Process (การประมวลผล) คือหัวใจหลักในการวิเคราะห์และคิดคำนวณโดยใช้ CPU"
+            },
+            {
+                question: "กฎ 'Garbage In, Garbage Out' อธิบายถึงลักษณะของสารสนเทศที่ดีในข้อใด?",
+                options: [
+                    "ก. ความน่าเชื่อถือของผู้นำเสนอ",
+                    "ข. ความเหมาะสมในการจัดเก็บ",
+                    "ค. ความถูกต้องแม่นยำของข้อมูลนำเข้า",
+                    "ง. ความรวดเร็วในการแสดงผล"
+                ],
+                correct: 2,
+                explanation: "ถ้านำเข้าข้อมูลที่ผิดพลาด (Garbage In) ผลลัพธ์ก็จะเป็นสารสนเทศที่ผิดพลาดและใช้การไม่ได้ (Garbage Out)"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let quizChartInstance = null;
+
+        const quizIntro = document.getElementById('quiz-intro');
+        const questionContainer = document.getElementById('question-container');
+        const resultContainer = document.getElementById('result-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+        const questionProgress = document.getElementById('question-progress');
+        const scoreDisplay = document.getElementById('score-display');
+
+        function startQuiz() {
+            quizIntro.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            questionContainer.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestionIndex];
+            questionText.textContent = `${currentQuestionIndex + 1}. ${q.question}`;
+            questionProgress.textContent = `ข้อ ${currentQuestionIndex + 1} / ${quizData.length}`;
+            
+            optionsContainer.innerHTML = '';
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-xl border border-slate-200 hover:border-primary hover:bg-teal-50/50 transition focus:outline-none';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, btnElement) {
+            const q = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correct;
+            
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-primary', 'hover:bg-teal-50/50', 'cursor-pointer');
+                btn.classList.add('opacity-60', 'cursor-not-allowed');
+            });
+
+            if (isCorrect) {
+                btnElement.classList.add('bg-green-100/70', 'border-green-500', 'text-green-800', 'opacity-100');
+                btnElement.classList.remove('opacity-60');
+                score++;
+                feedbackContainer.innerHTML = `<span class="text-xl">&#x2705;</span> <strong>ถูกต้อง!</strong> ${q.explanation}`;
+                feedbackContainer.className = 'mt-4 p-4 rounded-lg text-sm font-medium bg-green-50 text-green-800 border border-green-200 block';
+            } else {
+                btnElement.classList.add('bg-red-100/70', 'border-red-500', 'text-red-800', 'opacity-100');
+                btnElement.classList.remove('opacity-60');
+                allBtns[q.correct].classList.add('bg-green-50', 'border-green-500', 'text-green-800', 'opacity-100');
+                allBtns[q.correct].classList.remove('opacity-60');
+                
+                feedbackContainer.innerHTML = `<span class="text-xl">&#x274C;</span> <strong>ไม่ถูกต้อง</strong> คำตอบที่ถูกคือข้อ ${String.fromCharCode(161 + q.correct)}<br><span class="text-slate-600 font-normal mt-1 block">${q.explanation}</span>`;
+                feedbackContainer.className = 'mt-4 p-4 rounded-lg text-sm font-medium bg-red-50 text-red-800 border border-red-200 block';
+            }
+
+            updateScoreDisplay();
+            nextBtn.classList.remove('hidden');
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'ดูผลสรุปคะแนน';
+                nextBtn.classList.add('bg-primary', 'hover:bg-teal-700');
+                nextBtn.classList.remove('bg-dark', 'hover:bg-slate-900');
+            }
+        }
+
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `คะแนน: ${score}`;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            questionContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            
+            let message = '';
+            if (score === 5) message = 'ยอดเยี่ยมมาก! คุณเข้าใจเรื่องข้อมูลและสารสนเทศได้สมบูรณ์แบบ &#x1F31F;';
+            else if (score >= 3) message = 'เก่งมาก! คุณมีความเข้าใจพื้นฐานที่ดี &#x1F44D;';
+            else message = 'ไม่เป็นไร ลองทบทวนบทเรียนอีกครั้งนะ &#x1F4DA;';
+
+            document.getElementById('final-score').innerHTML = `คุณทำได้ ${score} จาก ${quizData.length} คะแนน<br><span class="text-base font-normal text-slate-500">${message}</span>`;
+            
+            renderChart();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('quizResultChart').getContext('2d');
+            const incorrect = quizData.length - score;
+
+            if (quizChartInstance) {
+                quizChartInstance.destroy();
+            }
+
+            quizChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ตอบถูก', 'ตอบผิด'],
+                    datasets: [{
+                        data: [score, incorrect],
+                        backgroundColor: ['#0d9488', '#f87171'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function resetQuiz() {
+            nextBtn.textContent = 'ข้อต่อไป \u279C';
+            nextBtn.classList.remove('bg-primary', 'hover:bg-teal-700');
+            nextBtn.classList.add('bg-dark', 'hover:bg-slate-900');
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
